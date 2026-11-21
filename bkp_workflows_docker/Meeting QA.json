@@ -1,0 +1,615 @@
+{
+  "createdAt": "2026-11-19T20:50:58.498Z",
+  "id": "UTpQjqVaj9aMyeAa",
+  "name": "Meeting QA",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meeting-qa/chunk",
+        "authentication": "headerAuth",
+        "options": {
+          "binaryPropertyName": "",
+          "ipWhitelist": "192.168.178.0/24",
+          "responseCode": {
+            "values": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "a3c162fc-7361-4903-860b-dbc0880252d0",
+      "name": "Receive Chunk",
+      "webhookId": "ee08b5d0-5a49-4812-b6b7-8e7f6ae95582",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DPNmUwoHEagFd3ji",
+          "name": "Header Auth Meeting QA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://speaches:8000/v1/audio/transcriptions",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "audio"
+            },
+            {
+              "name": "model",
+              "value": "Systran/faster-whisper-base"
+            },
+            {
+              "name": "response_format",
+              "value": "verbose_json"
+            },
+            {
+              "name": "temperature",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "f5b38690-683c-4582-87e0-d72a606c8a86",
+      "name": "Transcribe",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Receive Chunk').first().json.body;\nconst stt = $input.first().json;\n\nconst text = (stt.text || '').replace(/\\s+/g, ' ').trim();\nconst segs = stt.segments || [];\nconst avgNoSpeech = segs.length\n  ? segs.reduce((s, x) => s + (x.no_speech_prob ?? 0), 0) / segs.length : 1;\n\n// Typical Whisper hallucinations on silence/music (DE + EN)\nconst HALLU = /^(untertitel|untertitelung|copyright|vielen dank( für ihre aufmerksamkeit)?\\.?$|danke\\.?$|thanks? (you )?for watching|thank you\\.?$|bis zum nächsten mal|\\[musik\\]|\\[music\\]|\\.+$)/i;\n\nconst words = text.split(' ').filter(Boolean).length;\nif (!text || words < 2 || HALLU.test(text) || avgNoSpeech > 0.6) {\n  return [];   // nothing useful → stop here\n}\n\nreturn [{\n  json: {\n    session_id: req.session_id,\n    seq: Number(req.seq),\n    ts: req.ts,\n    duration: Number(req.duration),\n    lang: stt.language,\n    text,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "b22aeeb4-fad1-44d1-93ae-eaa9569dfc81",
+      "name": "Clean Transcript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6374706a-d6e8-4e93-8df3-94159a91fbd5",
+              "name": "use_previous",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c507692f-ced1-4a61-8aaf-31217566e822",
+              "name": "previous_max_age_s",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "ef9525c2-8d20-4744-8143-c3643b22e1d0",
+              "name": "llm_model",
+              "value": "claude-haiku-5-5",
+              "type": "string"
+            },
+            {
+              "id": "f702688e-ca2a-4580-a11c-8a8d50142759",
+              "name": "llm_effort",
+              "value": "low",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "72449496-51ab-4f1b-885c-d470566660c9",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bde1d9ca-5934-4b08-8ec0-cebed4c30bd1",
+              "leftValue": "={{ $json.use_previous }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -16
+      ],
+      "id": "5507f224-f6b3-4f86-b1d1-c2d2a399fea7",
+      "name": "Use Previous?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7043sjSf9nu0iqQr",
+          "mode": "list",
+          "cachedResultName": "meeting_last_utterance",
+          "cachedResultUrl": "/projects/LqU1LW8NIZWZxKbi/datatables/7043sjSf9nu0iqQr"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slot",
+              "keyValue": "last"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -80
+      ],
+      "id": "79c8dde4-fadb-415d-be5c-7e55f6f21f26",
+      "name": "Get row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7043sjSf9nu0iqQr",
+          "mode": "list",
+          "cachedResultName": "meeting_last_utterance",
+          "cachedResultUrl": "/projects/LqU1LW8NIZWZxKbi/datatables/7043sjSf9nu0iqQr"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slot",
+              "keyValue": "'last'"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "slot": "'last'",
+            "session_id": "={{ $('Config').first().json.session_id }}",
+            "text": "={{ $('Config').first().json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "slot",
+              "displayName": "slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -80
+      ],
+      "id": "225e2a36-bce0-4b7d-b757-873b78d01b75",
+      "name": "Save Current"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cur = $('Config').first().json;\nlet prev = '';\n\nif (cur.use_previous) {\n  try {\n    const r = $('Load Previous').first().json;\n    const ageS = (Date.now() - new Date(r.updatedAt).getTime()) / 1000;\n    if (r.text && r.session_id === cur.session_id && ageS <= cur.previous_max_age_s) {\n      prev = r.text;\n    }\n  } catch (e) { /* no previous utterance */ }\n}\n\nconst prompt = prev\n  ? `PREVIOUS (said just before, may be unrelated):\\n${prev}\\n\\nCURRENT:\\n${cur.text}`\n  : `CURRENT:\\n${cur.text}`;\n\nconst SYSTEM = `You are a silent assistant listening to a live meeting through automatic speech recognition.\nThe user message contains the CURRENT utterance spoken by ANOTHER participant and, if available,\nthe PREVIOUS utterance said just before it (possibly by someone else, possibly unrelated).\nBoth may contain recognition errors, missing punctuation and a mix of German and English.\n\nJudge only CURRENT. Use PREVIOUS only as context:\n- If CURRENT continues or completes a question that began in PREVIOUS, answer the complete question.\n- If the question is entirely in PREVIOUS, respond=false (it was already handled).\n- If CURRENT is cut off in the middle of a question, respond=false (the next utterance completes it).\n\nDecide whether CURRENT contains something worth answering for the listener right now:\n- kind \"question\": an explicit question that can be answered from general, technical or\n  domain knowledge (e.g. \"What is the difference between X and Y?\", \"Wie funktioniert …?\").\n- kind \"open_topic\": an unresolved knowledge gap or unclear term raised in the discussion\n  (e.g. \"we don't know how X handles Y\", \"wie hieß nochmal dieser Standard …\").\n\nDo NOT respond (respond=false) to:\n- small talk, greetings, organisational/logistic questions (\"can you see my screen?\",\n  \"who's next?\", \"machen wir eine Pause?\");\n- questions about internal/private facts you cannot know (company numbers, dates,\n  decisions, people, project status);\n- rhetorical questions;\n- questions that cannot be understood even with PREVIOUS (\"and what about the other one?\").\n\nIf you respond:\n- answer in the language of the question;\n- topic: the question restated in at most 12 words;\n- points: one bullet per idea of the answer (1-4 bullets). Each bullet is a very short\n  explanation of at most 12 words built around key words; wrap the key words in **double asterisks**.\n  No full sentences, no trailing period;\n- explanation: a short paragraph (at most 80 words) that adds the details behind the bullets,\n  direct and factual, no preamble;\n- if you are not sure, say so briefly in the explanation instead of guessing.\n\nExample for \"Is Python a compiled language?\":\npoints:\n- **interpreted** language at runtime\n- source compiled to **bytecode** (.pyc, CPython)\n- **machine code** via Cython or PyPy **JIT**\nexplanation: Not in the usual sense. Python is typically described as an interpreted language, but\nCPython first compiles the source to bytecode (.pyc files), which then runs on a virtual machine.\nSo it is both: compiled to bytecode, and that bytecode is interpreted at runtime. Cython or\nPyPy's JIT can also produce machine code.\n\nIf you do not respond: respond=false, kind \"none\", topic \"\", points [] and explanation \"\".`;\n\n// The reply is forced into this shape by the API (structured output).\nconst SCHEMA = {\n  type: 'object',\n  properties: {\n    respond:     { type: 'boolean' },\n    kind:        { type: 'string', enum: ['question', 'open_topic', 'none'] },\n    topic:       { type: 'string' },\n    points:      { type: 'array', items: { type: 'string' } },\n    explanation: { type: 'string' },\n  },\n  required: ['respond', 'kind', 'topic', 'points', 'explanation'],\n  additionalProperties: false,\n};\n\nconst body = {\n  model: cur.llm_model,\n  max_tokens: 2000,            // includes any thinking; the answer itself is ≤ 80 words\n  system: SYSTEM,\n  output_config: {\n    effort: cur.llm_effort,\n    format: { type: 'json_schema', schema: SCHEMA },\n  },\n  messages: [{ role: 'user', content: prompt }],\n};\n\nreturn [{ json: { ...cur, prompt, body } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -16
+      ],
+      "id": "6b33f8e3-3444-4b50-907a-4fe4c143cb31",
+      "name": "Build Prompt"
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $json;\n\nif (res.stop_reason === 'max_tokens') throw new Error('Claude reply hit max_tokens; raise max_tokens in Build Prompt or lower llm_effort.');\nif (res.stop_reason === 'refusal') throw new Error(`Claude refused: ${res.stop_details?.category ?? 'unknown'}`);\n\n// Thinking blocks can come first, so find the text block by type.\nconst text = (res.content || []).find(c => c.type === 'text')?.text;\nif (!text) throw new Error('No text block in the Claude reply.');\n\nconst d = JSON.parse(text);   // valid JSON is guaranteed by the schema\n\nconst esc = s => String(s ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// **key word** → <code>key word</code>: monospace stands out better than bold in Telegram\n// (after escaping, so only our own tags are HTML)\nconst mark = s => esc(s).replace(/\\*\\*(.+?)\\*\\*/g, '<code>$1</code>');\n\nconst points = Array.isArray(d.points) ? d.points.filter(p => p && p.trim()) : [];\n\nconst cur = $('Build Prompt').item.json;\nreturn {\n  json: {\n    respond: d.respond === true && points.length > 0,\n    kind: d.kind,\n    topic_html: esc(d.topic),\n    points_html: points.map(p => '• ' + mark(p.trim())).join('\\n'),\n    explanation_html: mark(d.explanation),\n    heard: cur.text,\n    heard_html: esc(cur.text),\n    usage: res.usage,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        -16
+      ],
+      "id": "ae55e919-ebc4-470f-9af5-198659f35bfe",
+      "name": "Parse Decision"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        -16
+      ],
+      "id": "40370e43-3a67-437e-9183-70cd3fa0068b",
+      "name": "Detect & Answer",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "anthropicApi": {
+          "id": "KSRnWJm2jgQF4KMo",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "99f91135-4757-4622-a91d-02431973d47b",
+              "leftValue": "={{ $json.respond }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2240,
+        -16
+      ],
+      "id": "4b54fc8d-4cc0-4a39-bda5-2989cb502547",
+      "name": "Respond?"
+    },
+    {
+      "parameters": {
+        "chatId": "=__TELEGRAM_CHAT_ID__",
+        "text": "=🎙 <i>{{ $json.heard_html }}</i>\n\n{{ $json.kind === 'open_topic' ? '💡' : '❓' }} <b>{{ $json.topic_html }}</b>\n\n{{ $json.points_html }}\n\n{{ $json.explanation_html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        -112
+      ],
+      "id": "56c8f1c6-52b1-4d10-86e2-7e83821572a9",
+      "name": "Send Answer",
+      "webhookId": "732e3198-e529-4c8e-9541-d913202b65a0",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "telegramApi": {
+          "id": "o7Rc8aPnIv594g6c",
+          "name": "Telegram Meeting QA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "=🎙 <i>{{ $json.heard_html }}</i>",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        80
+      ],
+      "id": "fb275662-14f5-4009-8f65-130a0414701d",
+      "name": "Send Unanswered",
+      "webhookId": "038346fe-e9ca-4074-8d3e-4eb7d8a29c81",
+      "credentials": {
+        "telegramApi": {
+          "id": "o7Rc8aPnIv594g6c",
+          "name": "Telegram Meeting QA"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Receive Chunk": {
+      "main": [
+        [
+          {
+            "node": "Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe": {
+      "main": [
+        [
+          {
+            "node": "Clean Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Transcript": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Use Previous?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Previous?": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Save Current",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Current": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Detect & Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect & Answer": {
+      "main": [
+        [
+          {
+            "node": "Parse Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Decision": {
+      "main": [
+        [
+          {
+            "node": "Respond?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond?": {
+      "main": [
+        [
+          {
+            "node": "Send Answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Unanswered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "wsid3rgVlwDcsfKA",
+    "saveDataErrorExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2026-11-19T20:50:58.498Z",
+      "role": "workflow:owner",
+      "workflowId": "UTpQjqVaj9aMyeAa",
+      "projectId": "LqU1LW8NIZWZxKbi",
+      "project": {
+        "createdAt": "2026-11-03T23:12:05.404Z",
+        "id": "LqU1LW8NIZWZxKbi",
+        "name": "__EMAIL_1__ __OWNER_NAME__ <__EMAIL_1__>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "45fbea42-c7c3-4196-8281-4f18f132c4b7"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 730498fc",
+    "description": ""
+  }
+}
