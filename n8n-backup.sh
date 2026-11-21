@@ -33,9 +33,14 @@ OWNER_NAME=$(env_get N8N_OWNER_NAME)
 TIMEZONE=$(env_get GENERIC_TIMEZONE)
 # Comma-separated email addresses used in workflows -> __EMAIL_1__, __EMAIL_2__, ... (keep the order stable)
 EMAILS_JSON=$(csv_json "$(env_get N8N_EMAILS)")
+# Optional: Telegram chat id used by the Meeting QA workflow -> __TELEGRAM_CHAT_ID__
+TELEGRAM_CHAT_ID=$(env_get TELEGRAM_MEETING_QA_CHAT_ID optional)
 # Optional, comma-separated: other private text (e.g. account names) -> __PRIVATE_1__, __PRIVATE_2__, ...
 # Replaced everywhere, literally - avoid short values that also occur inside normal words.
-PRIVATE_JSON=$(csv_json "$(env_get N8N_EXTRA_STRINGS optional)")
+# Result: [{from: <value>, to: <placeholder>}, ...]; the Telegram chat id is replaced first.
+PRIVATE_JSON=$(csv_json "$(env_get N8N_EXTRA_STRINGS optional)" | jq -c --arg tg "$TELEGRAM_CHAT_ID" '
+  (if $tg != "" then [{from: $tg, to: "__TELEGRAM_CHAT_ID__"}] else [] end)
+  + (to_entries | map({from: .value, to: "__PRIVATE_\(.key + 1)__"}))')
 
 cd "$COMPOSE_DIR"
 mkdir -p "$OUT"
@@ -56,7 +61,7 @@ def clean:
   | (.shared[]?.project.name |= lit($name; "__OWNER_NAME__"))
   | walk(lit($tz; "__TIMEZONE__")
          | reduce ($emails | to_entries[]) as $e (.; lit($e.value; "__EMAIL_\($e.key + 1)__"))
-         | reduce ($private | to_entries[]) as $e (.; lit($e.value; "__PRIVATE_\($e.key + 1)__")));
+         | reduce $private[] as $e (.; lit($e.from; $e.to)));
 if type == "array" then map(clean) else clean end
 '
 
@@ -74,7 +79,7 @@ while IFS= read -r s; do
   if grep -nF -e "$s" "$OUT"/*.json; then
     echo "ERROR: personal data still present in the files above"; exit 1
   fi
-done < <(jq -r --arg tz "$TIMEZONE" '.[], $tz' <<<"$PRIVATE_JSON")
+done < <(jq -r --arg tz "$TIMEZONE" '.[].from, $tz' <<<"$PRIVATE_JSON")
 # ...and if any email address survived (owner's, or one missing from N8N_EMAILS)
 if grep -noE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' "$OUT"/*.json; then
   echo "ERROR: email addresses above are not anonymized - add them to N8N_EMAILS in .env"; exit 1
