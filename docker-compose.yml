@@ -62,6 +62,7 @@ services:
     networks:
       - default      # keep this, or n8n loses its Postgres
       - ntfy-net
+      - stt-net      # speaches (speech-to-text)
     labels:
       update-digest.repo: "n8n-io/n8n"
   
@@ -84,4 +85,6 @@ volumes:
 
 networks:
   ntfy-net:
+    external: true
+  stt-net:
     external: true
