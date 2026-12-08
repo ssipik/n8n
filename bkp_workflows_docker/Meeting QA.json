@@ -581,7 +581,8 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "wsid3rgVlwDcsfKA",
     "saveDataErrorExecution": "none",
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveDataSuccessExecution": "none"
   },
   "staticData": null,
   "meta": {

@@ -20,7 +20,7 @@
       "typeVersion": 1.4,
       "position": [
         -256,
-        -304
+        -432
       ],
       "id": "ae4203f8-2189-4d88-917f-adf5ba430f38",
       "name": "Schedule Trigger"
@@ -43,7 +43,7 @@
       "typeVersion": 2.2,
       "position": [
         864,
-        -496
+        -624
       ],
       "id": "77961108-b1a3-4564-9506-4bc9ee5962ba",
       "name": "Linkedin Emails",
@@ -64,80 +64,10 @@
       "typeVersion": 1.1,
       "position": [
         -32,
-        -304
+        -432
       ],
       "id": "00470b6d-4bc1-416b-bf76-4377aaa85829",
       "name": "Read Config File"
-    },
-    {
-      "parameters": {
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.src.source === 'linkedin' && $json.src.enabled }}",
-                    "rightValue": "",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    },
-                    "id": "b7654fa3-b2ba-4981-82dd-ede4c71d5000"
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "linkedin"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "66f93be2-eefb-465e-b96f-d2c17cc44aa9",
-                    "leftValue": "={{ $json.src.source === 'indeed' && $json.src.enabled }}",
-                    "rightValue": "",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "indeed"
-            }
-          ]
-        },
-        "options": {
-          "fallbackOutput": "none",
-          "allMatchingOutputs": true
-        }
-      },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.5,
-      "position": [
-        640,
-        -304
-      ],
-      "id": "189320e4-bd3a-4d24-9b59-2e6db8a79aca",
-      "name": "Switch"
     },
     {
       "parameters": {
@@ -151,7 +81,7 @@
       "typeVersion": 1.1,
       "position": [
         416,
-        -304
+        -432
       ],
       "id": "015a7ce5-b994-4a59-8331-50569d3a79c5",
       "name": "Split Out"
@@ -166,7 +96,7 @@
       "typeVersion": 1.2,
       "position": [
         192,
-        -304
+        -432
       ],
       "id": "4ca4bcfb-43a4-4dae-a215-b81a3c249a3c",
       "name": "Parse Config"
@@ -196,7 +126,7 @@
       "typeVersion": 3.5,
       "position": [
         1312,
-        -304
+        -528
       ],
       "id": "a5567741-5d9b-44ed-b724-d06d90d0bb17",
       "name": "Attach Config"
@@ -209,7 +139,7 @@
       "typeVersion": 1,
       "position": [
         1984,
-        -304
+        -528
       ],
       "id": "f5375d0f-20c7-49ab-8d60-25da3d9a7de0",
       "name": "Limit"
@@ -232,7 +162,7 @@
       "typeVersion": 2,
       "position": [
         2432,
-        -304
+        -528
       ],
       "id": "c15cde76-0580-4f01-bea0-7b8b3fc13b0f",
       "name": "Scrape Jobs",
@@ -253,8 +183,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        3328,
-        -432
+        4000,
+        -496
       ],
       "id": "6f5984b5-a98b-4cad-9cef-caa04920dcee",
       "name": "Read Prompt",
@@ -278,7 +208,7 @@
       "typeVersion": 2.2,
       "position": [
         864,
-        -288
+        -432
       ],
       "id": "edc94ea8-4ebc-4a63-ab18-aa722458a506",
       "name": "Indeed Emails",
@@ -296,7 +226,7 @@
       "typeVersion": 3.2,
       "position": [
         1088,
-        -304
+        -528
       ],
       "id": "71b9cf7a-789f-48c7-8f89-415a14fa0ad0",
       "name": "Merge inboxes"
@@ -310,7 +240,7 @@
       "typeVersion": 2,
       "position": [
         2208,
-        -304
+        -528
       ],
       "id": "23084521-6d4a-44fe-9080-c4f04650e9f4",
       "name": "Build  Apify Input"
@@ -338,7 +268,7 @@
       "typeVersion": 1.1,
       "position": [
         1760,
-        -304
+        -528
       ],
       "id": "ddfeb9ea-0014-4fcc-85dd-c7e030ace397",
       "name": "Is New Job"
@@ -358,8 +288,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2656,
-        -304
+        3104,
+        -432
       ],
       "id": "807d65eb-a020-4877-a241-d70dda8eddf4",
       "name": "Get Existing Jobs",
@@ -368,13 +298,13 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $('Parse Config').first().json.cfg;\nconst srcByName = new Map(cfg.sources.filter(s => s.enabled).map(s => [s.source, s]));\nconst byKey = new Map($('Limit').all().map(i => [i.json.key, i.json]));\n\n// Dotted paths, so fields.* can reach into nested actor output (\"title.text\").\nconst at = (o, path) => path.split('.')\n  .reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);\n\n// First path present wins — fields.* in sources.json are ordered fallbacks.\nconst pick = (d, names) => {\n  for (const n of names || []) {\n    const v = at(d, n);\n    if (v !== undefined && v !== null) return v;\n  }\n  return '';\n};\n\n// Same posting on two job boards: compare normalised title + company.\nconst norm = s => String(s ?? '')\n  .replace(/[\\u200b\\u200c\\u200d\\ufeff]/g, '')\n  .replace(/\\u2019/g, \"'\").replace(/\\u00a0/g, ' ')\n  .toLowerCase().split(/\\s+/).filter(Boolean).join(' ');\nconst contentKey = (title, company) => `${norm(title)}|${norm(company)}`;\n\nconst already = new Map();\nfor (const row of $('Get Existing Jobs').all()) {\n  const r = row.json;\n  if (r.title && r.company) already.set(contentKey(r.title, r.company), r.key);\n}\n\nconst seen = new Set();\nconst out = [];\n\nfor (const item of $('Scrape Jobs').all()) {\n  const d = item.json;\n  // Read the id with each source's own mapping until one yields a key we asked for.\n  let base;\n  for (const s of srcByName.values()) {\n    const id = String(pick(d, s.fields.id));\n    if (id) base = byKey.get(`${s.source}:${id}`);\n    if (base) break;\n  }\n  if (!base) continue;                       // not something we asked for\n  seen.add(base.key);\n\n  const F = srcByName.get(base.source).fields;\n  const title = pick(d, F.title);\n  const company = pick(d, F.company);\n  const description = String(pick(d, F.description));\n  const closedVal = pick(d, F.closed);\n  const closed = closedVal === true || String(closedVal).toLowerCase() === 'closed';\n\n  const ck = contentKey(title, company);\n  const dupeOf = already.get(ck);\n\n  let skip = '';\n  if (closed) skip = 'closed';\n  else if (!description.trim()) skip = 'no description';\n  else if (dupeOf && dupeOf !== base.key) skip = `duplicate of ${dupeOf}`;\n\n  if (!skip) already.set(ck, base.key);      // also catches dupes within this run\n\n  out.push({ json: {\n    ...base,\n    title, company,\n    location: pick(d, F.location),\n    full_text: description,\n    status: skip ? 'skipped' : 'new',\n    skip_reason: skip,\n  }});\n}\n\n// Asked for but never returned — record it so we do not re-scrape nightly.\nfor (const base of byKey.values()) {\n  if (seen.has(base.key)) continue;\n  out.push({ json: {\n    ...base, title: '', company: '', location: '', full_text: '',\n    status: 'skipped', skip_reason: 'not returned by actor',\n  }});\n}\n\nreturn out;"
+        "jsCode": "const cfg = $('Parse Config').first().json.cfg;\nconst srcByName = new Map(cfg.sources\n  .filter(s => s.enabled && s.jobType === 'url')\n  .map(s => [s.source, s]));\nconst byKey = new Map($('Limit').all().map(i => [i.json.key, i.json]));\n\n// Dotted paths, so fields.* can reach into nested actor output (\"title.text\").\nconst at = (o, path) => path.split('.')\n  .reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), o);\n\n// First path present wins — fields.* in sources.json are ordered fallbacks.\nconst pick = (d, names) => {\n  for (const n of names || []) {\n    const v = at(d, n);\n    if (v !== undefined && v !== null) return v;\n  }\n  return '';\n};\n\n// Everything else the actor returned, as \"path: value\" lines for the LLM. Salary, contract type,\n// remote, seniority, company size and the like often sit only here, never in the description.\n// Noise: links, images, ids, apply plumbing, scraper bookkeeping, and fields that repeat another.\nconst SKIP_BRANCH = /^(urls?|logos?|photos|apply|meta|socialLinks|ceo|customContents|brandingReasons|criteria|attributes|occupations|requiredDocuments|scrapingInfo)$/i;\nconst SKIP_LEAF = new RegExp([\n  '^description', 'url', 'logo', 'slug', 'cents', 'source', 'tracking', 'brandColor', 'headerAltText',\n  '^id', 'id$', 'ids$', '^key$', 'refNum', 'latitude', 'longitude', '^admin\\\\d', 'code$',\n  '^tier$', 'pageType', '^apply', 'window(start|end)', '^applicants(min|max)$', 'industriesList',\n  '^postedTimeAgo$', '^normalized$', '^formattedShort$', '^fullAddress$', '^state$', '^country$',\n  '^reviewCount$', '^onIndeed$',\n].join('|'), 'i');\nconst SKIP_TOP = new Set(['type', 'status', 'position', 'input', 'inputType', 'scrapedAt', 'snippet']);\n\nconst facts = (d, F) => {\n  const used = new Set([...(F.description || []), ...(F.id || [])].map(p => p.split('.')[0]));\n  const lines = [];\n  const walk = (v, path) => {\n    const leaf = path[path.length - 1] ?? '';\n    if (path.length === 1 && (SKIP_TOP.has(leaf) || used.has(leaf))) return;\n    if (SKIP_BRANCH.test(leaf) || (path.length && SKIP_LEAF.test(leaf))) return;\n    if (v === null || v === undefined || v === '' || v === false) return;\n    if (Array.isArray(v)) {\n      if (!v.length) return;\n      const flat = v.every(x => x === null || typeof x !== 'object')\n        ? v.filter(x => x !== null && x !== '')\n        : v.every(x => x && typeof x === 'object' && 'label' in x) ? v.map(x => x.label) : null;\n      if (flat) { if (flat.length) lines.push(`${path.join('.')}: ${flat.join(', ')}`); return; }\n      v.forEach((x, i) => walk(x, [...path, String(i)]));\n      return;\n    }\n    if (typeof v === 'object') {\n      for (const [k, x] of Object.entries(v)) walk(x, [...path, k]);\n      return;\n    }\n    let s = String(v === true ? 'yes' : v).replace(/\\s+/g, ' ').trim();\n    if (!s || /^https?:\\/\\//.test(s)) return;\n    if (s.length > 1500) s = s.slice(0, 1500) + ' …';\n    lines.push(`${path.join('.')}: ${s}`);\n  };\n  walk(d, []);\n  return lines.join('\\n');\n};\n\nconst seen = new Set();\nconst out = [];\n\nfor (const item of $('Scrape Jobs').all()) {\n  const d = item.json;\n  // Read the id with each source's own mapping until one yields a key we asked for.\n  let base;\n  for (const s of srcByName.values()) {\n    const id = String(pick(d, s.fields.id));\n    if (id) base = byKey.get(`${s.source}:${id}`);\n    if (base) break;\n  }\n  if (!base) continue;                       // not something we asked for\n  seen.add(base.key);\n\n  const F = srcByName.get(base.source).fields;\n  const description = String(pick(d, F.description));\n  const closedVal = pick(d, F.closed);\n  const closed = closedVal === true || String(closedVal).toLowerCase() === 'closed';\n\n  let skip = '';\n  if (closed) skip = 'closed';\n  else if (!description.trim()) skip = 'no description';\n\n  const details = facts(d, F);\n\n  out.push({ json: {\n    ...base,\n    title: pick(d, F.title),\n    company: pick(d, F.company),\n    location: pick(d, F.location),\n    full_text: description && details ? `${details}\\n\\n${description}` : description,\n    status: skip ? 'skipped' : 'new',\n    skip_reason: skip,\n  }});\n}\n\n// Asked for but never returned — record it so we do not re-scrape nightly.\nfor (const base of byKey.values()) {\n  if (seen.has(base.key)) continue;\n  out.push({ json: {\n    ...base, title: '', company: '', location: '', full_text: '',\n    status: 'skipped', skip_reason: 'not returned by actor',\n  }});\n}\n\nreturn out;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2880,
-        -304
+        2656,
+        -528
       ],
       "id": "0b762a35-8229-4712-b549-e19323ed869c",
       "name": "Normalize Jobs"
@@ -392,7 +322,7 @@
             {
               "id": "1d2ccf09-4be7-4361-987c-105d4d2d0e2c",
               "leftValue": "={{ $json.status }}",
-              "rightValue": "'skipped'",
+              "rightValue": "skipped",
               "operator": {
                 "type": "string",
                 "operation": "notEquals"
@@ -406,8 +336,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        3104,
-        -304
+        3552,
+        -432
       ],
       "id": "96aab5ba-368b-4d9f-99bc-1c8be3f10ee0",
       "name": "Is Scrapable"
@@ -423,8 +353,8 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        3552,
-        -432
+        4224,
+        -496
       ],
       "id": "c104c915-955c-4599-b631-5497544d4d16",
       "name": "Extract Text"
@@ -437,21 +367,21 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3776,
-        -432
+        4448,
+        -496
       ],
       "id": "7a7bf105-8b99-44da-bb20-d851992983ef",
       "name": "Build System Prompt"
     },
     {
       "parameters": {
-        "jsCode": "return $('Is Scrapable').all(0).map(i => ({ json: i.json }));"
+        "jsCode": "return $('Limit Analysis').all().map(i => ({ json: i.json }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4000,
-        -432
+        4672,
+        -496
       ],
       "id": "e5b9ae7b-5279-4dae-b957-b3d719eaba17",
       "name": "Fan Out Jobs"
@@ -459,13 +389,13 @@
     {
       "parameters": {
         "language": "pythonNative",
-        "pythonCode": "import re\n\ncfg = _items[0][\"json\"][\"cfg\"]\nsources = [s for s in cfg.get(\"sources\", []) if s.get(\"enabled\")]\nif not sources:\n    raise ValueError('sources.json: no enabled sources')\n\ncompiled = []\nfor s in sources:\n    where = f\"sources[{s.get('source') or '?'}]\"\n    if not s.get(\"source\"):\n        raise ValueError('sources.json: an entry has no \"source\"')\n    if not s.get(\"idPatterns\"):\n        raise ValueError(f\"sources.json: {where}.idPatterns is empty\")\n    if not s.get(\"jobUrlTemplate\"):\n        raise ValueError(f\"sources.json: {where}.jobUrlTemplate is empty\")\n    if not (s.get(\"apify\") or {}).get(\"actorId\"):\n        raise ValueError(f\"sources.json: {where}.apify.actorId is empty\")\n    if not (s.get(\"apify\") or {}).get(\"inputKey\"):\n        raise ValueError(f\"sources.json: {where}.apify.inputKey is empty\")\n    compiled.append((s, [re.compile(p, re.I) for p in s[\"idPatterns\"]]))\n\nout = []\nemitted = set()\n\nfor item in _items:\n    m = item[\"json\"]\n    body = \"\\n\".join([m.get(\"html\") or \"\", m.get(\"text\") or \"\", m.get(\"snippet\") or \"\"])\n    body = re.sub(r\"&amp;\", \"&\", body, flags=re.I)\n    body = re.sub(r\"&#x2f;\", \"/\", body, flags=re.I)\n    body = body.replace(\"&#47;\", \"/\")\n\n    for src, regexes in compiled:\n        for rx in regexes:\n            for hit in rx.finditer(body):\n                job_id = hit.group(1)\n                key = f\"{src['source']}:{job_id}\"\n                if key in emitted:\n                    continue\n                emitted.add(key)\n                out.append({\"json\": {\n                    \"key\": key,\n                    \"source\": src[\"source\"],\n                    \"external_id\": job_id,\n                    \"url\": src[\"jobUrlTemplate\"].replace(\"{id}\", job_id),\n                    \"fetched_at\": m.get(\"fetched_at\"),\n                    \"actor_id\": src[\"apify\"][\"actorId\"],\n                    \"input_key\": src[\"apify\"][\"inputKey\"],\n                    \"actor_input\": src[\"apify\"].get(\"input\") or {},\n                }})\n\nreturn out"
+        "pythonCode": "import re\n\ncfg = _items[0][\"json\"][\"cfg\"]\nsources = [s for s in cfg.get(\"sources\", []) if s.get(\"enabled\") and s.get(\"jobType\") == \"url\"]\nif not sources:\n    raise ValueError('sources.json: no enabled sources')\n\ncompiled = []\nfor s in sources:\n    where = f\"sources[{s.get('source') or '?'}]\"\n    if not s.get(\"source\"):\n        raise ValueError('sources.json: an entry has no \"source\"')\n    if not s.get(\"idPatterns\"):\n        raise ValueError(f\"sources.json: {where}.idPatterns is empty\")\n    if not s.get(\"jobUrlTemplate\"):\n        raise ValueError(f\"sources.json: {where}.jobUrlTemplate is empty\")\n    if not (s.get(\"apify\") or {}).get(\"actorId\"):\n        raise ValueError(f\"sources.json: {where}.apify.actorId is empty\")\n    if not (s.get(\"apify\") or {}).get(\"inputKey\"):\n        raise ValueError(f\"sources.json: {where}.apify.inputKey is empty\")\n    compiled.append((s, [re.compile(p, re.I) for p in s[\"idPatterns\"]]))\n\nout = []\nemitted = set()\n\nfor item in _items:\n    m = item[\"json\"]\n    body = \"\\n\".join([m.get(\"html\") or \"\", m.get(\"text\") or \"\", m.get(\"snippet\") or \"\"])\n    body = re.sub(r\"&amp;\", \"&\", body, flags=re.I)\n    body = re.sub(r\"&#x2f;\", \"/\", body, flags=re.I)\n    body = body.replace(\"&#47;\", \"/\")\n\n    for src, regexes in compiled:\n        for rx in regexes:\n            for hit in rx.finditer(body):\n                job_id = hit.group(1)\n                key = f\"{src['source']}:{job_id}\"\n                if key in emitted:\n                    continue\n                emitted.add(key)\n                out.append({\"json\": {\n                    \"key\": key,\n                    \"source\": src[\"source\"],\n                    \"external_id\": job_id,\n                    \"url\": src[\"jobUrlTemplate\"].replace(\"{id}\", job_id),\n                    \"fetched_at\": m.get(\"fetched_at\"),\n                    \"actor_id\": src[\"apify\"][\"actorId\"],\n                    \"input_key\": src[\"apify\"][\"inputKey\"],\n                    \"actor_input\": src[\"apify\"].get(\"input\") or {},\n                }})\n\nreturn out"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1536,
-        -304
+        -528
       ],
       "id": "8d0ec995-89f4-4f76-8312-425854ef7bd1",
       "name": "Extract Job IDs"
@@ -478,8 +408,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4224,
-        -432
+        4896,
+        -496
       ],
       "id": "227d1b26-9c8b-4a25-9fd3-15f2aa14d1cd",
       "name": "Build Anthropic Request"
@@ -514,8 +444,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4448,
-        -432
+        5120,
+        -496
       ],
       "id": "f6cfdf18-0736-4840-83c8-61fc590a3419",
       "name": "Anthropic",
@@ -537,8 +467,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4672,
-        -512
+        5344,
+        -576
       ],
       "id": "e08f4bcd-9229-43c8-b454-d0136af3bab6",
       "name": "Extract Analysis",
@@ -552,8 +482,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4928,
-        -144
+        5568,
+        -432
       ],
       "id": "e37fc91c-ce54-40f1-9ac5-6707d8a23ee9",
       "name": "Mark Error"
@@ -565,8 +495,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5344,
-        -304
+        6016,
+        -432
       ],
       "id": "e8e177dc-da32-41a2-80c3-a244cc2e4d9d",
       "name": "Render Digest"
@@ -598,8 +528,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        5568,
-        -304
+        6240,
+        -432
       ],
       "id": "4b368ed0-1f86-400e-918d-1696f5d9e5e1",
       "name": "Has Jobs"
@@ -615,8 +545,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        5792,
-        -304
+        6464,
+        -496
       ],
       "id": "04f19e37-b67d-4a60-945d-408e497d5cfd",
       "name": "Send an Email",
@@ -635,8 +565,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6016,
-        -304
+        6688,
+        -432
       ],
       "id": "adb85bc2-a131-4667-b306-a8853f11e5da",
       "name": "Collect For Persist"
@@ -648,8 +578,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        5120,
-        -320
+        5792,
+        -448
       ],
       "id": "dea4501b-56bf-4edb-bddb-f51be3362d3a",
       "name": "Merge Streams"
@@ -846,8 +776,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        6240,
-        -304
+        6912,
+        -432
       ],
       "id": "bcf3dec6-2cb0-4876-8976-b54e5a05e86a",
       "name": "Save Jobs",
@@ -870,8 +800,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        864,
-        -80
+        -256,
+        -32
       ],
       "id": "d08fa2e8-8f68-47ca-99bc-f59bb2f695b5",
       "name": "Xing Emails",
@@ -882,6 +812,211 @@
           "name": "Gmail account __PRIVATE_1__"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ $json.cfg.gmail.maxMessages }}",
+        "simple": false,
+        "filters": {
+          "q": "={{ ($json.src.subjectExclude || []).map(s => '-subject:\"' + s + '\"').join(' ') }}",
+          "readStatus": "both",
+          "receivedAfter": "={{ $now.minus({ days: $json.cfg.gmail.windowDays }) }}",
+          "sender": "={{ '(' + $json.src.sender.join(' OR ') + ')' }}"
+        },
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2208,
+        -256
+      ],
+      "id": "14def1f4-a65b-48b3-8f48-a011651111c2",
+      "name": "Stepstone",
+      "webhookId": "2491a892-dd7d-4d95-b025-2c8df39d4f48",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "khuhFT8JyTn840rQ",
+          "name": "Gmail account __PRIVATE_2__"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.src.source === 'linkedin' && $json.src.enabled }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "b7654fa3-b2ba-4981-82dd-ede4c71d5000"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "linkedin"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "66f93be2-eefb-465e-b96f-d2c17cc44aa9",
+                    "leftValue": "={{ $json.src.source === 'indeed' && $json.src.enabled }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "indeed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2366513b-5608-439d-b9e6-c6f9e75f3e58",
+                    "leftValue": "={{ $json.src.source === 'stepstone' && $json.src.enabled }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "stepstone"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none",
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        -448
+      ],
+      "id": "189320e4-bd3a-4d24-9b59-2e6db8a79aca",
+      "name": "Route Sources"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fetched_at = new Date().toISOString();\n\nconst NAMED = { nbsp: ' ', amp: '&', quot: '\"', lt: '<', gt: '>', apos: \"'\", shy: '',\n  auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß',\n  euro: '€', ndash: '–', mdash: '—', zwnj: '' };\nconst decode = s => String(s ?? '')\n  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))\n  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))\n  .replace(/&([a-z]+);/gi, (m, n) => (n in NAMED ? NAMED[n] : m))\n  .replace(/[⁠​-‍﻿­]/g, '');\n\n// Inline HTML → one line of text.\nconst text = s => decode(String(s ?? '').replace(/<[^>]+>/g, '')).replace(/\\s+/g, ' ').trim();\n\n// Block HTML → plain text that keeps headings, paragraphs and list items on their own lines.\nconst toPlain = s => decode(String(s ?? '')\n    .replace(/<!--[\\s\\S]*?-->/g, '')\n    .replace(/<li[^>]*>/gi, '\\n- ')\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<\\/(h[1-6]|p|div|li|ul|ol|td|tr|table)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ''))\n  .split('\\n').map(l => l.replace(/\\s+/g, ' ').trim()).filter(Boolean).join('\\n');\n\nconst grab = (html, rx) => (html.match(rx) || [])[1] || '';\n// Title, company and location sit in the mail's job card; the img alt is the stable anchor.\nconst spec = (html, alt) => text(grab(html,\n  new RegExp(`alt=\"${alt}\"[\\\\s\\\\S]*?</span>[\\\\s\\\\S]*?</span>([\\\\s\\\\S]*?)<span`, 'i')));\n\n// Must stay identical to node 19's norm(): the key below is built from it.\nconst norm = s => String(s ?? '')\n  .replace(/[​‌‍﻿]/g, '')\n  .replace(/’/g, \"'\").replace(/ /g, ' ')\n  .replace(/\\s*\\((?:[mwfdx]\\s*\\/\\s*){1,3}[mwfdx]\\)/gi, '')\n  .toLowerCase().split(/\\s+/).filter(Boolean).join(' ');\n\n// 64-bit FNV-1a over the UTF-8 bytes, as 16 hex chars. Pure JS: no require(), no hashlib.\nconst fnv64 = s => {\n  const bytes = unescape(encodeURIComponent(s));\n  let h = 0xcbf29ce484222325n;\n  for (let i = 0; i < bytes.length; i++) {\n    h ^= BigInt(bytes.charCodeAt(i));\n    h = (h * 0x100000001b3n) & 0xffffffffffffffffn;\n  }\n  return h.toString(16).padStart(16, '0');\n};\n\nconst seen = new Set();\nconst out = [];\n\nfor (const item of $input.all()) {\n  const html = String(item.json.html || '');\n\n  const title = text(grab(html, /<strong[^>]*font-size:18px[^>]*>([\\s\\S]*?)<\\/strong>/i));\n  const company = spec(html, 'company');\n  if (!title || !company) continue;          // not a single-job mail, or the layout changed\n\n  const external_id = fnv64(`${norm(title)}|${norm(company)}`);\n  const key = `stepstone:${external_id}`;\n  if (seen.has(key)) continue;               // same job in two mails this run\n  seen.add(key);\n\n  const body = grab(html, /<div class=\"content-section\">([\\s\\S]*?)<!-- Company Benefits -->/i)\n            || grab(html, /<div class=\"content-section\">([\\s\\S]*?)Read the full job description/i);\n  // The job card: from the title down to the employer's sections — company, location, employees,\n  // contract type, working time, salary, posting age and StepStone's \"Top skills\".\n  const card = grab(html, /(<strong[^>]*font-size:18px[\\s\\S]*?)<div class=\"content-section\">/i);\n  const description = toPlain(body);\n  const full_text = description ? `${toPlain(card)}\\n\\n${description}` : '';\n\n  out.push({ json: {\n    key,\n    source: 'stepstone',\n    external_id,\n    url: decode(grab(html, /Read the full job description\\s*<a href=\"([^\"]+)\"/i)),\n    fetched_at,\n    title,\n    company,\n    location: spec(html, 'location'),\n    full_text,\n    status: description ? 'new' : 'skipped',\n    skip_reason: description ? '' : 'no description',\n  }});\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        -256
+      ],
+      "id": "cb885cbe-daa3-4aad-ad4b-17505738bb88",
+      "name": "Parse Stepstone Mails"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YFYpQGIBxIwAtRpr",
+          "mode": "list",
+          "cachedResultName": "jd_jobs",
+          "cachedResultUrl": "/projects/LqU1LW8NIZWZxKbi/datatables/YFYpQGIBxIwAtRpr"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2656,
+        -256
+      ],
+      "id": "22438983-87d5-4f3d-b992-354d5550fa14",
+      "name": "Is New Stepstone Job",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Must stay identical to node 15's norm(), which builds StepStone keys from it.\nconst norm = s => String(s ?? '')\n  .replace(/[​‌‍﻿]/g, '')\n  .replace(/’/g, \"'\").replace(/ /g, ' ')\n  .replace(/\\s*\\((?:[mwfdx]\\s*\\/\\s*){1,3}[mwfdx]\\)/gi, '')\n  .toLowerCase().split(/\\s+/).filter(Boolean).join(' ');\nconst contentKey = (title, company) => `${norm(title)}|${norm(company)}`;\n\nconst already = new Map();\nfor (const row of $('Get Existing Jobs').all()) {\n  const r = row.json;\n  if (r.title && r.company) already.set(contentKey(r.title, r.company), r.key);\n}\n\nreturn $('Merge Jobs').all().map(item => {\n  const j = item.json;\n  if (j.status !== 'new') return item;       // closed / no description: already skipped\n  const ck = contentKey(j.title, j.company);\n  const dupeOf = already.get(ck);\n  if (dupeOf && dupeOf !== j.key) {\n    return { json: { ...j, status: 'skipped', skip_reason: `duplicate of ${dupeOf}` } };\n  }\n  already.set(ck, j.key);                    // also catches dupes within this run\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3328,
+        -432
+      ],
+      "id": "4854dadb-dee4-4dce-86ac-149b1bfa7de4",
+      "name": "Dedup Jobs"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2880,
+        -432
+      ],
+      "id": "e8e1c99a-2322-4df8-94c1-e53a4e18fd12",
+      "name": "Merge Jobs"
+    },
+    {
+      "parameters": {
+        "maxItems": "={{ $('Parse Config').first().json.cfg.run.limit }}"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        3776,
+        -496
+      ],
+      "id": "21cfa499-bbf0-4ac5-a83c-34375d38888c",
+      "name": "Limit Analysis"
     }
   ],
   "connections": {
@@ -907,29 +1042,11 @@
         ]
       ]
     },
-    "Switch": {
-      "main": [
-        [
-          {
-            "node": "Linkedin Emails",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Indeed Emails",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Split Out": {
       "main": [
         [
           {
-            "node": "Switch",
+            "node": "Route Sources",
             "type": "main",
             "index": 0
           }
@@ -984,7 +1101,7 @@
       "main": [
         [
           {
-            "node": "Get Existing Jobs",
+            "node": "Normalize Jobs",
             "type": "main",
             "index": 0
           }
@@ -1039,7 +1156,7 @@
       "main": [
         [
           {
-            "node": "Normalize Jobs",
+            "node": "Dedup Jobs",
             "type": "main",
             "index": 0
           }
@@ -1050,7 +1167,7 @@
       "main": [
         [
           {
-            "node": "Is Scrapable",
+            "node": "Merge Jobs",
             "type": "main",
             "index": 0
           }
@@ -1061,7 +1178,7 @@
       "main": [
         [
           {
-            "node": "Read Prompt",
+            "node": "Limit Analysis",
             "type": "main",
             "index": 0
           }
@@ -1207,6 +1324,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Collect For Persist",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1246,6 +1370,97 @@
     "Xing Emails": {
       "main": [
         []
+      ]
+    },
+    "Route Sources": {
+      "main": [
+        [
+          {
+            "node": "Linkedin Emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Indeed Emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stepstone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stepstone": {
+      "main": [
+        [
+          {
+            "node": "Parse Stepstone Mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Stepstone Mails": {
+      "main": [
+        [
+          {
+            "node": "Is New Stepstone Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Stepstone Job": {
+      "main": [
+        [
+          {
+            "node": "Merge Jobs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Dedup Jobs": {
+      "main": [
+        [
+          {
+            "node": "Is Scrapable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Jobs": {
+      "main": [
+        [
+          {
+            "node": "Get Existing Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit Analysis": {
+      "main": [
+        [
+          {
+            "node": "Read Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
@@ -1292,7 +1507,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 41aa31bf",
-    "description": ""
+    "name": null,
+    "description": null
   }
 }
